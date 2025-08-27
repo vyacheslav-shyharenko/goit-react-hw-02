@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import styles from "./App.module.css";
 import Descriptions from "./Descriptions/Descriptions";
 import Feedback from "./Feedback/Feedback";
@@ -6,10 +6,20 @@ import Options from "./Options/Options";
 import Notification from "./Notification/Notification";
 
 function App() {
-  const [feedback, setFeedback] = useState({
-    good: 0,
-    neutral: 0,
-    bad: 0,
+  const KEY = "saved-feedback";
+  const [feedback, setFeedback] = useState(() => {
+    const savedFeedback = window.localStorage.getItem(KEY);
+    const parsedFeedback = JSON.parse(savedFeedback);
+
+    if (parsedFeedback !== null) {
+      return parsedFeedback;
+    }
+
+    return {
+      good: 0,
+      neutral: 0,
+      bad: 0,
+    };
   });
 
   const options = [
@@ -36,6 +46,10 @@ function App() {
       };
     });
   };
+
+  useEffect(() => {
+    window.localStorage.setItem(KEY, JSON.stringify(feedback));
+  }, [feedback]);
 
   return (
     <div className={styles.main}>
